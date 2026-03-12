@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hpaloadgen
+spec:
+  replicas: 20
+  selector:
+    matchLabels:
+      app: webapp
+  template:
+    metadata:
+      labels:
+        app: webapp
+    spec:
+      containers:
+      - name: busybox
+        image: busybox
+        resources:
+          requests:
+            cpu: 50m
+          limits:
+            cpu: 200m
+        command:
+        - /bin/sh
+        - -c
+        - |
+          while true; do
+            wget -q -O- http://hpa-svc.default.svc.cluster.local:130 > /dev/null;
+          done
